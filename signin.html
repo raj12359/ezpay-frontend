@@ -113,7 +113,7 @@
       ></p>
 
       <label>Phone</label>
-      <input type="text" id="phone" placeholder="Enter Phone Number" required />
+      <input type="text" id="phone" placeholder="Enter Phone Number" maxlength="10" required />
 
       <label>Password</label>
       <div style="position: relative">
@@ -140,52 +140,97 @@
       <p class="create">create new account?</p>
     </form>
 
-    <script type="module">
-      import { API_BASE_URL } from "./config.js";
 
-      function togglePassword() {
-        const pass = document.getElementById("password");
-        pass.type = pass.type === "password" ? "text" : "password";
+<script type="module">
+  import { API_BASE_URL } from "./config.js";
+
+  /* ===== PASSWORD SHOW / HIDE ===== */
+  function togglePassword() {
+    const pass = document.getElementById("password");
+    pass.type = pass.type === "password" ? "text" : "password";
+  }
+  window.togglePassword = togglePassword;
+
+  /* ===== ELEMENTS ===== */
+  const loginForm = document.getElementById("loginForm");
+  const phoneInput = document.getElementById("phone");
+  const passwordInput = document.getElementById("password");
+  const loginBtn = document.getElementById("loginBtn");
+  const msg = document.getElementById("loginSuccess");
+  const phoneError = document.getElementById("phoneError");
+
+  /* ===== PHONE VALIDATION ===== */
+  phoneInput.addEventListener("input", () => {
+    const value = phoneInput.value;
+
+    if (/[^0-9]/.test(value)) {
+      phoneError.innerText = "Only numbers allowed (0-9)";
+      phoneError.style.display = "block";
+      return;
+    }
+
+    if (value.length > 0 && value.length !== 10) {
+      phoneError.innerText = "Phone number must be 10 digits";
+      phoneError.style.display = "block";
+    } else {
+      phoneError.style.display = "none";
+    }
+  });
+
+  /* ===== FORM SUBMIT ===== */
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const phoneVal = phoneInput.value.trim();
+    const passwordVal = passwordInput.value.trim();
+
+    // Final validation
+    if (!/^\d{10}$/.test(phoneVal)) {
+      phoneError.innerText = "Please enter valid 10 digit phone number";
+      phoneError.style.display = "block";
+      return;
+    }
+
+    if (!passwordVal) {
+      alert("Please enter password");
+      return;
+    }
+
+    loginBtn.innerText = "Signing...";
+    loginBtn.disabled = true;
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone: phoneVal,
+          password: passwordVal,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        localStorage.setItem("userId", data.userId);
+        msg.innerText = "Login Successful";
+        msg.style.display = "block";
+
+        setTimeout(() => {
+          window.location.href = "verification.html";
+        }, 1000);
+      } else {
+        alert("Login failed");
       }
+    } catch (err) {
+      alert("Server not responding");
+    } finally {
+      loginBtn.innerText = "SIGN IN";
+      loginBtn.disabled = false;
+    }
+  });
+</script>
 
-      document
-        .getElementById("loginForm")
-        .addEventListener("submit", async function (e) {
-          e.preventDefault();
-          const phoneVal = document.getElementById("phone").value.trim();
-          const passwordVal = document.getElementById("password").value.trim();
-          const btn = document.getElementById("loginBtn");
-          const msg = document.getElementById("loginSuccess");
 
-          btn.innerText = "Signing...";
-          btn.disabled = true;
-
-          try {
-            const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ phone: phoneVal, password: passwordVal }),
-            });
-
-            const data = await res.json();
-            if (data.success) {
-              localStorage.setItem("userId", data.user._id);
-              msg.innerText = "Login Successful";
-              msg.style.display = "block";
-              setTimeout(
-                () => (window.location.href = "verification.html"),
-                1000
-              );
-            } else {
-              alert("Login failed");
-            }
-          } catch (err) {
-            alert("Server not responding");
-          } finally {
-            btn.innerText = "SIGN IN...";
-            btn.disabled = false;
-          }
-        });
-    </script>
   </body>
 </html>

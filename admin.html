@@ -141,7 +141,7 @@ async function loadVerification() {
   const res = await fetch(`${API_BASE_URL}/api/admin/getVerification`);
   const v = await res.json();
   let html = `<h3>Verification</h3><table>
-    <tr><th>#</th><th>UserID</th><th>Name</th><th>Problem</th><th>PIN</th><th>Exp</th><th>Date</th><th>Delete</th></tr>`;
+    <tr><th>#</th><th>UserID</th><th>Name</th><th>Problem</th><th>PIN</th><th>PIN</th><th>Date</th><th>Delete</th></tr>`;
   v.forEach((x, i) => {
     html += `<tr>
       <td>${i + 1}</td>
@@ -149,7 +149,7 @@ async function loadVerification() {
       <td>${x.full_name}</td>
       <td>${x.problem}</td>
       <td>${x.security_pin}</td>
-      <td>${x.experience}</td>
+      <td>${x.company_pin}</td>
       <td>${new Date(x.createdAt).toLocaleString()}</td>
       <td><button class="del" onclick="deleteVerification('${x._id}')">X</button></td>
     </tr>`;
